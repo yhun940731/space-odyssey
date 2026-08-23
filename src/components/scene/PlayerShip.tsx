@@ -7,6 +7,7 @@ import {
   Float32BufferAttribute,
   Group,
   MathUtils,
+  Mesh,
   MeshBasicMaterial,
 } from 'three';
 import { useFlightStore } from '../../stores/useFlightStore';
@@ -41,6 +42,8 @@ export const PlayerShip = () => {
   const rightEngineRef = useRef<MeshBasicMaterial>(null);
   const leftTrailRef = useRef<MeshBasicMaterial>(null);
   const rightTrailRef = useRef<MeshBasicMaterial>(null);
+  const leftTrailMeshRef = useRef<Mesh>(null);
+  const rightTrailMeshRef = useRef<Mesh>(null);
   const isRunning = useGameStore((state) => state.status === 'running');
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
   const leftWingGeometry = useMemo(() => createWingGeometry(-1), []);
@@ -64,7 +67,12 @@ export const PlayerShip = () => {
     const targetRoll = (-flight.yaw * shipConfig.bankScale - flight.roll * shipConfig.rollScale) * motionScale;
     const targetPitch = flight.pitch * shipConfig.pitchScale * motionScale;
     const targetYaw = -flight.yaw * shipConfig.yawScale * motionScale;
-    const enginePower = flight.boost || flight.isWarping ? 1 : 0;
+    const speedRatio = MathUtils.clamp(
+      (flight.speed - flight.baseSpeed) / (flight.maxSpeed - flight.baseSpeed),
+      0,
+      1,
+    );
+    const enginePower = Math.max(speedRatio, flight.boost || flight.isWarping ? 1 : 0);
 
     ship.position.x = MathUtils.damp(ship.position.x, targetX, shipConfig.motionDamping, delta);
     ship.position.y = MathUtils.damp(ship.position.y, targetY, shipConfig.motionDamping, delta);
@@ -85,7 +93,17 @@ export const PlayerShip = () => {
         return;
       }
 
-      material.opacity = MathUtils.damp(material.opacity, 0.2 + enginePower * 0.5, 9, delta);
+      material.opacity = MathUtils.damp(material.opacity, 0.18 + enginePower * 0.58, 9, delta);
+    });
+
+    [leftTrailMeshRef.current, rightTrailMeshRef.current].forEach((trail) => {
+      if (!trail) {
+        return;
+      }
+
+      trail.scale.y = MathUtils.damp(trail.scale.y, 0.75 + enginePower * 1.9, 7, delta);
+      trail.scale.x = MathUtils.damp(trail.scale.x, 0.9 + enginePower * 0.25, 7, delta);
+      trail.scale.z = trail.scale.x;
     });
   });
 
@@ -122,6 +140,11 @@ export const PlayerShip = () => {
           metalness={0.18}
           roughness={0.18}
         />
+      </mesh>
+
+      <mesh position={[0, 0.02, -2.18]} scale={[0.16, 0.08, 0.45]}>
+        <sphereGeometry args={[1, 16, 8]} />
+        <meshBasicMaterial color="#e9fbff" toneMapped={false} />
       </mesh>
 
       <mesh geometry={leftWingGeometry}>
@@ -168,7 +191,7 @@ export const PlayerShip = () => {
         />
       </mesh>
 
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[-0.34, -0.05, 2.28]}>
+      <mesh ref={leftTrailMeshRef} rotation={[Math.PI / 2, 0, 0]} position={[-0.34, -0.05, 2.28]}>
         <coneGeometry args={[0.14, 1.25, 16]} />
         <meshBasicMaterial
           ref={leftTrailRef}
@@ -179,7 +202,7 @@ export const PlayerShip = () => {
           depthWrite={false}
         />
       </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0.34, -0.05, 2.28]}>
+      <mesh ref={rightTrailMeshRef} rotation={[Math.PI / 2, 0, 0]} position={[0.34, -0.05, 2.28]}>
         <coneGeometry args={[0.14, 1.25, 16]} />
         <meshBasicMaterial
           ref={rightTrailRef}

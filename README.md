@@ -5,9 +5,9 @@ Cosmic Drift is an MVP browser game for endless ambient space flight. It is insp
 
 ## 현재 완성도
 
-현재 저장소는 브라우저에서 끝없이 우주를 비행하는 Cosmic Drift MVP 요구사항을 구현한 상태입니다. 포함된 범위는 프로젝트 규칙, Vite/React/TypeScript 스캐폴딩, 기본 3D 우주 씬, 재사용형 StarField, 비행 상태 store, 키보드/터치 조작, HUD, 시작/일시정지 흐름, 설정 패널, 절차적 Web Audio ambience, bloom/vignette 후처리, reduce motion, 3인칭 플레이어 우주선, 배경 행성/성운/소행성, sector theme, 웜홀 상태 머신과 기본 웜홀 시각화입니다.
+현재 저장소는 끝없이 이동하는 힐링 우주 비행의 핵심 경험을 갖춘 플레이어블 빌드입니다. 관성 있는 조종, 속도에 반응하는 카메라와 항해 계기, 근거리 패스를 만드는 소행성과 별 궤적, 표면·대기·고리·위성을 가진 대형 행성, 다층 성운과 항성, 섹터 전환 웜홀, 비행 상태에 반응하는 절차적 앰비언트 오디오가 하나의 경험으로 연결되어 있습니다.
 
-현재 MVP 체크리스트 기준으로 남은 필수 항목은 없습니다. 이후 작업은 더 풍부한 비주얼, 실제 기기별 모바일 튜닝, 번들 code-splitting 같은 polish 성격입니다.
+남은 작업은 실제 기기별 성능 튜닝과 장시간 플레이에서의 환경 조합 확장, 번들 code-splitting 같은 출시 단계 최적화입니다.
 
 ## Features
 
@@ -17,6 +17,10 @@ Cosmic Drift is an MVP browser game for endless ambient space flight. It is insp
 - Game state store for ready, running, and paused states.
 - Persisted settings store for quality, audio, volume, bloom, and reduce motion.
 - Third-person procedural player ship with banking, climb/dive motion, and engine glow.
+- Speed-reactive field of pooled light trails, close asteroid passes, dynamic FOV, camera banking, and engine trails.
+- Large procedural landmark planets with surface bands, atmosphere glow, rings, and small moons.
+- Layered soft-edged nebula clouds and a distant sector-colored star.
+- Minimal navigation reticle and glass flight instrumentation designed around calm exploration.
 - Keyboard and touch flight controls for left/right yaw turns, climb/dive, roll, and boost, with course-rotated background motion.
 - Procedural Web Audio ambience with an in-game toggle and volume control.
 - Bloom/vignette postprocessing with quality-aware fallbacks.
@@ -90,7 +94,7 @@ npm run preview
 ## Future Polish
 
 - Device-specific mobile performance testing.
-- Optional richer sector visuals and shader polish.
+- More long-session landmark combinations and rare ambient events.
 - Optional code-splitting if bundle size becomes a deployment concern.
 
 ## Performance Design Notes

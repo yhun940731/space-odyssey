@@ -19,6 +19,7 @@ const stateVisuals = {
 export const Wormhole = () => {
   const ringRef = useRef<Mesh>(null);
   const innerRef = useRef<Mesh>(null);
+  const tunnelRefs = useRef<Array<Mesh | null>>([]);
   const wormholeState = useEventStore((state) => state.wormholeState);
   const sector = useFlightStore((state) => state.sector);
   const isRunning = useGameStore((state) => state.status === 'running');
@@ -53,6 +54,32 @@ export const Wormhole = () => {
         delta,
       );
     });
+
+    const tunnelActive = wormholeState === 'entering' || wormholeState === 'tunnel' || wormholeState === 'exiting';
+    tunnelRefs.current.forEach((mesh, index) => {
+      if (!mesh) {
+        return;
+      }
+
+      const material = mesh.material as MeshStandardMaterial;
+      const speed = wormholeState === 'tunnel' ? 520 : 180;
+      mesh.position.z += delta * speed;
+
+      if (mesh.position.z > 90) {
+        mesh.position.z = -900 - index * 34;
+      }
+
+      const depth = MathUtils.clamp((mesh.position.z + 920) / 1010, 0, 1);
+      const scale = 11 + depth * 82;
+      mesh.scale.setScalar(scale);
+      mesh.rotation.z += delta * (0.22 + index * 0.035) * (index % 2 === 0 ? 1 : -1);
+      material.opacity = MathUtils.damp(
+        material.opacity,
+        tunnelActive ? (0.035 + depth * 0.2) * (reducedMotion ? 0.4 : 1) : 0,
+        6,
+        delta,
+      );
+    });
   });
 
   return (
@@ -81,6 +108,27 @@ export const Wormhole = () => {
           depthWrite={false}
         />
       </mesh>
+      {Array.from({ length: 9 }, (_, index) => (
+        <mesh
+          key={index}
+          ref={(mesh) => {
+            tunnelRefs.current[index] = mesh;
+          }}
+          position={[0, 0, -900 - index * 88]}
+          scale={0}
+        >
+          <torusGeometry args={[1, 0.018 + (index % 3) * 0.006, 6, 72]} />
+          <meshStandardMaterial
+            color={index % 2 === 0 ? theme.starColorA : theme.starColorB}
+            emissive={new Color(theme.nebulaColors[index % theme.nebulaColors.length])}
+            emissiveIntensity={2}
+            transparent
+            opacity={0}
+            blending={AdditiveBlending}
+            depthWrite={false}
+          />
+        </mesh>
+      ))}
     </group>
   );
 };

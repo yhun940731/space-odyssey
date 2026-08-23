@@ -36,7 +36,28 @@ const handledCodes = new Set([
   'KeyP',
 ]);
 
+const isInteractiveTarget = (target: EventTarget | null) => {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return target.isContentEditable || ['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName);
+};
+
+const clearPhysicalInput = () => {
+  Object.keys(keys).forEach((code) => {
+    keys[code] = false;
+  });
+  Object.keys(consumedActions).forEach((action) => {
+    consumedActions[action] = false;
+  });
+};
+
 const handleKeyDown = (event: KeyboardEvent) => {
+  if (isInteractiveTarget(event.target)) {
+    return;
+  }
+
   if (handledCodes.has(event.code)) {
     event.preventDefault();
   }
@@ -45,11 +66,17 @@ const handleKeyDown = (event: KeyboardEvent) => {
 };
 
 const handleKeyUp = (event: KeyboardEvent) => {
-  if (handledCodes.has(event.code)) {
+  if (handledCodes.has(event.code) && !isInteractiveTarget(event.target)) {
     event.preventDefault();
   }
 
   keys[event.code] = false;
+};
+
+const handleVisibilityChange = () => {
+  if (document.hidden) {
+    clearPhysicalInput();
+  }
 };
 
 export const initInputSystem = () => {
@@ -59,6 +86,8 @@ export const initInputSystem = () => {
 
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('keyup', handleKeyUp);
+  window.addEventListener('blur', clearPhysicalInput);
+  document.addEventListener('visibilitychange', handleVisibilityChange);
   initialized = true;
 };
 
@@ -69,6 +98,9 @@ export const disposeInputSystem = () => {
 
   window.removeEventListener('keydown', handleKeyDown);
   window.removeEventListener('keyup', handleKeyUp);
+  window.removeEventListener('blur', clearPhysicalInput);
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
+  clearPhysicalInput();
   initialized = false;
 };
 

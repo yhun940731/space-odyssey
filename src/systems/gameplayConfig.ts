@@ -1,15 +1,15 @@
 export const gameplayConfig = {
   flight: {
-    baseSpeed: 95,
-    maxSpeed: 245,
-    warpSpeed: 680,
-    accelerationDamping: 2.8,
-    steeringDamping: 5.5,
-    driftDamping: 3.8,
-    turnDamping: 5.5,
-    yawTurnRate: 0.82,
-    pitchTurnRate: 0.42,
-    steeringDriftScale: 0.12,
+    baseSpeed: 125,
+    maxSpeed: 360,
+    warpSpeed: 980,
+    accelerationDamping: 2.25,
+    steeringDamping: 4.2,
+    driftDamping: 2.65,
+    turnDamping: 3.8,
+    yawTurnRate: 0.96,
+    pitchTurnRate: 0.54,
+    steeringDriftScale: 0.16,
   },
   starField: {
     count: 3000,
@@ -21,9 +21,9 @@ export const gameplayConfig = {
   },
   planets: {
     count: 8,
-    zMin: -3600,
-    zMax: -900,
-    recycleZ: 260,
+    zMin: -4800,
+    zMax: -1050,
+    recycleZ: 620,
   },
   nebulae: {
     count: 10,
@@ -33,9 +33,9 @@ export const gameplayConfig = {
   },
   asteroids: {
     count: 40,
-    zMin: -1800,
-    zMax: 250,
-    recycleZ: 320,
+    zMin: -2200,
+    zMax: 180,
+    recycleZ: 420,
   },
   wormhole: {
     triggerDistance: 8000,

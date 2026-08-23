@@ -21,12 +21,13 @@ type AsteroidData = {
 
 const createAsteroid = (seed: number): AsteroidData => {
   const random = createSeededRandom(seed);
-  const x = randomBetween(random, 220, 760) * randomSign(random);
-  const y = randomBetween(random, 120, 430) * randomSign(random);
+  const closePass = random() > 0.76;
+  const x = randomBetween(random, closePass ? 34 : 95, closePass ? 210 : 620) * randomSign(random);
+  const y = randomBetween(random, closePass ? 26 : 70, closePass ? 145 : 350) * randomSign(random);
 
   return {
     position: [x, y, randomBetween(random, config.zMin, config.zMax)],
-    scale: randomBetween(random, 6, 24),
+    scale: closePass ? randomBetween(random, 2.4, 10) : randomBetween(random, 4, 22),
     rotationSpeed: [
       randomBetween(random, -0.35, 0.35),
       randomBetween(random, -0.42, 0.42),
@@ -94,10 +95,15 @@ export const AsteroidField = ({ count = config.count }: AsteroidFieldProps) => {
             refs.current[index] = mesh;
           }}
           position={asteroid.position}
-          scale={asteroid.scale}
+          scale={[asteroid.scale, asteroid.scale * (0.7 + (index % 4) * 0.08), asteroid.scale * 1.15]}
         >
-          <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial color="#645f68" roughness={0.95} metalness={0.02} />
+          <icosahedronGeometry args={[1, index % 5 === 0 ? 1 : 0]} />
+          <meshStandardMaterial
+            color={index % 3 === 0 ? '#82796f' : index % 3 === 1 ? '#4e5662' : '#675b66'}
+            roughness={0.96}
+            metalness={0.03}
+            flatShading
+          />
         </mesh>
       ))}
     </group>

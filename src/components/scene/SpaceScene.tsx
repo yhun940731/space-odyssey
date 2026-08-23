@@ -5,11 +5,13 @@ import { qualityProfiles } from '../../systems/qualityConfig';
 import { getSectorTheme } from '../../systems/sectorSystem';
 import { visualConfig } from '../../systems/visualConfig';
 import { AsteroidField } from './AsteroidField';
+import { DistantStar } from './DistantStar';
 import { FlightController } from './FlightController';
 import { NebulaField } from './NebulaField';
 import { PlanetField } from './PlanetField';
 import { PlayerShip } from './PlayerShip';
 import { SceneEffects } from './SceneEffects';
+import { SpeedLines } from './SpeedLines';
 import { StarField } from './StarField';
 import { Wormhole } from './Wormhole';
 
@@ -24,16 +26,15 @@ const SceneContents = ({ profile }: SceneContentsProps) => {
   return (
     <>
       <color attach="background" args={[theme.backgroundColor]} />
-      <fog attach="fog" args={[theme.fogColor, 1200, 4700]} />
-      <ambientLight intensity={0.42} />
-      <directionalLight position={[5, 7, 8]} intensity={0.8} color={theme.starColorA} />
-      <mesh position={[0, 14, -160]}>
-        <sphereGeometry args={[1.4, 24, 16]} />
-        <meshStandardMaterial color={theme.starColorA} emissive={theme.starColorB} emissiveIntensity={0.42} />
-      </mesh>
+      <fog attach="fog" args={[theme.fogColor, 1900, 6800]} />
+      <ambientLight intensity={0.34} />
+      <hemisphereLight args={[theme.starColorA, theme.backgroundColor, 0.52]} />
+      <directionalLight position={[7, 9, 10]} intensity={1.15} color={theme.starColorA} />
       <FlightController />
       <StarField count={profile.starCount} />
+      <SpeedLines count={profile.speedLineCount} />
       <NebulaField count={profile.nebulaCount} />
+      <DistantStar />
       <PlanetField count={profile.planetCount} />
       <AsteroidField count={profile.asteroidCount} />
       <Wormhole />
@@ -53,7 +54,7 @@ export const SpaceScene = () => {
       camera={{
         fov: visualConfig.camera.normalFov,
         near: 0.1,
-        far: 5000,
+        far: 8000,
         position: [0, visualConfig.camera.thirdPerson.height, visualConfig.camera.thirdPerson.distance],
       }}
       dpr={profile.dpr}

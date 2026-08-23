@@ -506,3 +506,424 @@ input:focus-visible {
     min-height: 4.2rem;
   }
 }
+
+/* Polished flight instrumentation */
+.hud {
+  top: 1.4rem;
+  left: 1.4rem;
+  width: min(20rem, calc(100vw - 2.8rem));
+  padding: 1rem 1.05rem 0.9rem;
+  background:
+    linear-gradient(135deg, rgba(7, 15, 30, 0.78), rgba(2, 7, 17, 0.42));
+  border-color: rgba(163, 218, 255, 0.16);
+  border-radius: 0.85rem;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.035),
+    0 1.5rem 5rem rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(18px) saturate(130%);
+}
+
+.hud::before {
+  position: absolute;
+  top: -1px;
+  left: 1.2rem;
+  width: 5.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(133, 220, 255, 0.85), transparent);
+  content: "";
+}
+
+.hud__header {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  margin-bottom: 1rem;
+}
+
+.hud__brandmark {
+  position: relative;
+  display: grid;
+  flex: 0 0 auto;
+  width: 2.1rem;
+  height: 2.1rem;
+  place-items: center;
+  border: 1px solid rgba(152, 222, 255, 0.32);
+  border-radius: 50%;
+}
+
+.hud__brandmark::before,
+.hud__brandmark::after {
+  position: absolute;
+  width: 2.45rem;
+  height: 0.55rem;
+  border: 1px solid rgba(152, 222, 255, 0.24);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(26deg);
+}
+
+.hud__brandmark::after {
+  transform: rotate(-26deg);
+}
+
+.hud__brandmark span {
+  width: 0.34rem;
+  height: 0.34rem;
+  background: #d9f6ff;
+  border-radius: 50%;
+  box-shadow: 0 0 0.8rem #6bd6ff;
+}
+
+.hud__eyebrow {
+  color: rgba(177, 219, 244, 0.6);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+}
+
+.hud h1 {
+  margin-top: 0.15rem;
+  font-size: 1rem;
+  font-weight: 560;
+  letter-spacing: 0.025em;
+}
+
+.hud__velocity {
+  padding: 0.7rem 0 0.85rem;
+  border-top: 1px solid rgba(177, 219, 244, 0.1);
+  border-bottom: 1px solid rgba(177, 219, 244, 0.1);
+}
+
+.hud__velocity-copy {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+  color: rgba(198, 229, 247, 0.58);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hud__velocity-copy strong {
+  color: rgba(240, 251, 255, 0.94);
+  font-size: 1.2rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+}
+
+.hud__velocity-copy small {
+  color: rgba(183, 224, 246, 0.54);
+  font-size: 0.52rem;
+  font-weight: 650;
+}
+
+.hud__velocity-track {
+  height: 2px;
+  overflow: hidden;
+  background: rgba(153, 211, 242, 0.1);
+  border-radius: 999px;
+}
+
+.hud__velocity-track span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #5bbce7, #d8f6ff);
+  border-radius: inherit;
+  box-shadow: 0 0 0.65rem rgba(105, 214, 255, 0.85);
+  transition: width 180ms linear;
+}
+
+.hud__stats {
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 0.72rem 0 0.7rem;
+}
+
+.hud__stats div {
+  display: grid;
+  gap: 0.14rem;
+  justify-content: initial;
+  padding-left: 0.68rem;
+  border-left: 1px solid rgba(177, 219, 244, 0.1);
+}
+
+.hud__stats div:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.hud dt {
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.hud dd {
+  font-size: 0.72rem;
+  text-align: left;
+}
+
+.hud__controls {
+  display: flex;
+  gap: 0.74rem;
+  color: rgba(193, 226, 245, 0.42);
+  font-size: 0.56rem;
+  letter-spacing: 0.02em;
+}
+
+.hud__controls kbd {
+  color: rgba(225, 244, 255, 0.72);
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.hud__status-dot {
+  position: absolute;
+  top: 1.08rem;
+  right: 1.05rem;
+  width: 0.34rem;
+  height: 0.34rem;
+  background: #91e4ff;
+  border-radius: 50%;
+  box-shadow: 0 0 0.6rem rgba(118, 221, 255, 0.8);
+}
+
+.hud__status-dot--paused,
+.hud__status-dot--ready {
+  background: rgba(188, 220, 235, 0.34);
+  box-shadow: none;
+}
+
+.flight-reticle {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 7;
+  width: 12rem;
+  height: 8rem;
+  color: rgba(194, 236, 255, 0.58);
+  pointer-events: none;
+  transform: translate(-50%, -48%);
+  transition: opacity 500ms ease;
+}
+
+.flight-reticle--idle {
+  opacity: 0.28;
+}
+
+.flight-reticle__wake {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: calc(5rem + var(--wake-strength) * 2.8rem);
+  height: calc(5rem + var(--wake-strength) * 2.8rem);
+  border: 1px solid rgba(126, 215, 255, 0.12);
+  border-radius: 50%;
+  opacity: calc(0.22 + var(--wake-strength) * 0.45);
+  transform: translate(-50%, -50%);
+  transition: width 250ms ease, height 250ms ease;
+}
+
+.flight-reticle__horizon {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transform: translate(-50%, -50%);
+  transition: transform 80ms linear;
+}
+
+.flight-reticle__line {
+  width: 1.35rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.flight-reticle__line--right {
+  background: linear-gradient(90deg, currentColor, transparent);
+}
+
+.flight-reticle__diamond {
+  width: 0.48rem;
+  height: 0.48rem;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.flight-reticle__bracket {
+  position: absolute;
+  top: 50%;
+  width: 1rem;
+  height: 2.8rem;
+  border-top: 1px solid currentColor;
+  border-bottom: 1px solid currentColor;
+  opacity: 0.56;
+  transform: translateY(-50%);
+}
+
+.flight-reticle__bracket--left {
+  left: 0;
+  border-left: 1px solid currentColor;
+  border-radius: 0.45rem 0 0 0.45rem;
+}
+
+.flight-reticle__bracket--right {
+  right: 0;
+  border-right: 1px solid currentColor;
+  border-radius: 0 0.45rem 0.45rem 0;
+}
+
+.flight-reticle__dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 2px;
+  height: 2px;
+  background: #e9fbff;
+  border-radius: 50%;
+  box-shadow: 0 0 0.55rem #8ce5ff;
+  transform: translate(-50%, -50%);
+}
+
+.flight-reticle__label {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  font-size: 0.48rem;
+  letter-spacing: 0.22em;
+  opacity: 0.48;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.game-overlay {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(17, 39, 65, 0.08), rgba(0, 3, 10, 0.28) 52%, rgba(0, 2, 8, 0.52));
+}
+
+.game-overlay__panel {
+  width: min(31rem, calc(100vw - 3rem));
+  padding: 2.3rem 2.5rem 2rem;
+  background: linear-gradient(145deg, rgba(5, 12, 25, 0.82), rgba(2, 7, 16, 0.58));
+  border-color: rgba(171, 225, 255, 0.16);
+  border-radius: 1rem;
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.04),
+    0 2rem 7rem rgba(0, 0, 0, 0.38);
+  text-align: center;
+}
+
+.game-overlay__orb {
+  position: relative;
+  display: grid;
+  width: 3.8rem;
+  height: 3.8rem;
+  margin-bottom: 1.2rem;
+  place-items: center;
+  border: 1px solid rgba(150, 221, 255, 0.25);
+  border-radius: 50%;
+  box-shadow: inset 0 0 1.5rem rgba(84, 181, 232, 0.08);
+}
+
+.game-overlay__orb::before,
+.game-overlay__orb::after {
+  position: absolute;
+  width: 4.65rem;
+  height: 1.1rem;
+  border: 1px solid rgba(150, 221, 255, 0.22);
+  border-radius: 50%;
+  content: "";
+  transform: rotate(18deg);
+}
+
+.game-overlay__orb::after {
+  transform: rotate(-18deg);
+}
+
+.game-overlay__orb span {
+  width: 0.62rem;
+  height: 0.62rem;
+  background: #dff8ff;
+  border-radius: 50%;
+  box-shadow: 0 0 1.2rem #62cfff;
+}
+
+.game-overlay__kicker {
+  font-size: 0.6rem;
+  letter-spacing: 0.23em;
+}
+
+.game-overlay h2 {
+  margin: 0.45rem 0 0.55rem;
+  font-size: clamp(2rem, 4vw, 2.7rem);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+
+.game-overlay p {
+  max-width: 22rem;
+  margin: 0 0 1.55rem;
+  color: rgba(203, 229, 244, 0.58);
+  font-size: 0.8rem;
+  line-height: 1.7;
+}
+
+.game-overlay__button {
+  min-width: 12.5rem;
+  min-height: 3rem;
+  background: rgba(76, 177, 230, 0.12);
+  border-color: rgba(159, 224, 255, 0.34);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.035em;
+}
+
+.game-overlay__hint {
+  display: flex;
+  gap: 1.1rem;
+  margin-top: 1.5rem;
+  color: rgba(181, 217, 236, 0.38);
+  font-size: 0.57rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.settings__trigger,
+.pause-button {
+  background: rgba(5, 12, 24, 0.52);
+  border-color: rgba(170, 222, 251, 0.18);
+  border-radius: 50%;
+}
+
+@media (max-width: 900px), (pointer: coarse) {
+  .hud {
+    top: 0.75rem;
+    left: 0.75rem;
+    width: min(18rem, calc(100vw - 1.5rem));
+  }
+
+  .flight-reticle {
+    width: 9rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .hud {
+    width: min(16.5rem, calc(100vw - 1.5rem));
+  }
+
+  .hud__controls {
+    display: none;
+  }
+
+  .game-overlay__panel {
+    padding: 1.8rem 1.3rem 1.5rem;
+  }
+
+  .game-overlay__hint {
+    gap: 0.65rem;
+    font-size: 0.5rem;
+  }
+}

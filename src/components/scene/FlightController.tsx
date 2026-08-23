@@ -1,5 +1,5 @@
 import { useFrame, useThree } from '@react-three/fiber';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 import { useEventStore } from '../../stores/useEventStore';
 import { useFlightStore } from '../../stores/useFlightStore';
@@ -33,6 +33,7 @@ export const FlightController = () => {
   const desiredCameraPosition = useMemo(() => new Vector3(), []);
   const desiredLookTarget = useMemo(() => new Vector3(), []);
   const currentLookTarget = useMemo(() => new Vector3(0, 0, visualConfig.camera.thirdPerson.lookZ), []);
+  const cameraBank = useRef(0);
   const reducedMotion = useSettingsStore((state) => state.reducedMotion);
 
   useEffect(() => {
@@ -67,7 +68,18 @@ export const FlightController = () => {
 
     const updatedFlight = useFlightStore.getState();
     const updatedEvent = useEventStore.getState();
-    const targetFov = reducedMotion ? visualConfig.camera.normalFov : getTargetFov(updatedEvent.wormholeState);
+    const speedRatio = MathUtils.clamp(
+      (updatedFlight.speed - updatedFlight.baseSpeed) / (updatedFlight.maxSpeed - updatedFlight.baseSpeed),
+      0,
+      1,
+    );
+    const cruiseFov = MathUtils.lerp(visualConfig.camera.cruiseFov, visualConfig.camera.boostFov, speedRatio);
+    const eventFov = getTargetFov(updatedEvent.wormholeState);
+    const targetFov = reducedMotion
+      ? visualConfig.camera.normalFov
+      : updatedEvent.wormholeState === 'idle'
+        ? cruiseFov
+        : Math.max(cruiseFov, eventFov);
     const perspectiveCamera = camera as PerspectiveCamera;
 
     if (perspectiveCamera.isPerspectiveCamera) {
@@ -81,7 +93,8 @@ export const FlightController = () => {
     }
 
     const time = clock.elapsedTime;
-    const shake = reducedMotion ? 0 : getShakeAmount(updatedEvent.wormholeState);
+    const boostShake = updatedFlight.boost ? 0.012 + speedRatio * 0.012 : 0;
+    const shake = reducedMotion ? 0 : getShakeAmount(updatedEvent.wormholeState) + boostShake;
     const shipTargetX = updatedFlight.yaw * visualConfig.playerShip.maxStrafeX;
     const shipTargetY = -updatedFlight.pitch * visualConfig.playerShip.maxLiftY;
     const turnLookX = updatedFlight.turnYaw * (reducedMotion ? 2.4 : 5.5);
@@ -90,7 +103,7 @@ export const FlightController = () => {
     desiredCameraPosition.set(
       shipTargetX * cameraConfig.followX + Math.sin(time * 11.7) * shake,
       cameraConfig.height + shipTargetY * cameraConfig.followY + Math.cos(time * 9.3) * shake,
-      cameraConfig.distance,
+      cameraConfig.distance + speedRatio * 1.35,
     );
     desiredLookTarget.set(
       shipTargetX * cameraConfig.lookX + turnLookX,
@@ -135,7 +148,9 @@ export const FlightController = () => {
       delta,
     );
     camera.lookAt(currentLookTarget);
-    camera.rotation.z += reducedMotion ? 0 : updatedFlight.turnYaw * -0.08 + updatedFlight.roll * -0.04;
+    const targetBank = reducedMotion ? 0 : updatedFlight.turnYaw * -0.3 + updatedFlight.roll * -0.15;
+    cameraBank.current = MathUtils.damp(cameraBank.current, targetBank, 4.2, delta);
+    camera.rotation.z += cameraBank.current;
   });
 
   return null;
